@@ -1,822 +1,341 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk" id="html-root">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Калькулятор ХЕ | Tech chebur shop Solutions</title>
-    <style>
-        :root {
-            /* Тёмная неоновая тема (по умолчанию) */
-            --primary: #06b6d4;
-            --primary-hover: #0891b2;
-            --neon-pink: #ec4899;
-            --bg-color: #0b1120;
-            --card-bg: #1e293b;
-            --input-bg: #0f172a;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #334155;
-            --accent-grad: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
-            --banner-grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-        }
-
-        [data-theme="light"] {
-            /* Светлая тема */
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --neon-pink: #db2777;
-            --bg-color: #f1f5f9;
-            --card-bg: #ffffff;
-            --input-bg: #f8fafc;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border: #cbd5e1;
-            --accent-grad: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            --banner-grad: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            --shadow: 0 4px 12px -1px rgba(0, 0, 0, 0.08);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            padding: 16px;
-            line-height: 1.5;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .container {
-            max-width: 820px;
-            width: 100%;
-            margin: 0 auto;
-            flex: 1;
-        }
-
-        /* Верхний баннер */
-        .top-banner {
-            background: var(--banner-grad);
-            border: 1px solid rgba(6, 182, 212, 0.4);
-            border-radius: 16px;
-            padding: 22px 24px;
-            margin-bottom: 24px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 0 25px rgba(6, 182, 212, 0.15);
-        }
-
-        .top-banner::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 200%;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, #06b6d4, #ec4899, transparent);
-            animation: neonLine 4s linear infinite;
-        }
-
-        @keyframes neonLine {
-            0% { transform: translateX(-25%); }
-            100% { transform: translateX(25%); }
-        }
-
-        .banner-badge {
-            display: inline-block;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: #38bdf8;
-            background: rgba(56, 189, 248, 0.1);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            padding: 3px 10px;
-            border-radius: 20px;
-            margin-bottom: 8px;
-        }
-
-        .top-banner h1 {
-            font-size: 1.75rem;
-            color: #ffffff;
-            margin-bottom: 12px;
-            letter-spacing: 0.3px;
-        }
-
-        .banner-links {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .brand-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: #38bdf8;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.95rem;
-            padding: 6px 14px;
-            border-radius: 10px;
-            background: rgba(15, 23, 42, 0.55);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            transition: all 0.2s;
-        }
-
-        .brand-link:hover {
-            color: #f472b6;
-            border-color: rgba(244, 114, 182, 0.6);
-            background: rgba(255, 255, 255, 0.08);
-            text-shadow: 0 0 10px rgba(244, 114, 182, 0.6);
-            transform: translateY(-1px);
-        }
-
-        .catalog-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: #ffffff;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.95rem;
-            padding: 6px 16px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.25));
-            border: 1px solid rgba(52, 211, 153, 0.5);
-            transition: all 0.2s;
-        }
-
-        .catalog-link:hover {
-            border-color: #34d399;
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.4), rgba(6, 182, 212, 0.4));
-            box-shadow: 0 0 14px rgba(52, 211, 153, 0.35);
-            transform: translateY(-1px);
-        }
-
-        /* Панель управления (Язык + Тема) */
-        .top-controls {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-bottom: 14px;
-            flex-wrap: wrap;
-        }
-
-        .control-btn, .lang-select {
-            background: var(--card-bg);
-            color: var(--text-main);
-            border: 1px solid var(--border);
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-size: 0.88rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: var(--shadow);
-        }
-
-        .control-btn:hover, .lang-select:hover {
-            border-color: var(--primary);
-        }
-
-        .card {
-            background: var(--card-bg);
-            border-radius: 14px;
-            box-shadow: var(--shadow);
-            padding: 20px;
-            margin-bottom: 20px;
-            border: 1px solid var(--border);
-        }
-
-        .settings-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            font-size: 0.95rem;
-            font-weight: 500;
-            flex-wrap: wrap;
-        }
-
-        .settings-row select {
-            padding: 8px 14px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: var(--input-bg);
-            color: var(--text-main);
-            font-weight: 600;
-            outline: none;
-        }
-
-        .search-box {
-            width: 100%;
-            padding: 12px 16px;
-            font-size: 1rem;
-            background: var(--input-bg);
-            color: var(--text-main);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            margin-bottom: 16px;
-            outline: none;
-        }
-
-        .search-box:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
-        }
-
-        .products-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 10px;
-            max-height: 260px;
-            overflow-y: auto;
-            padding-right: 4px;
-        }
-
-        .product-btn {
-            background: var(--input-bg);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 14px;
-            text-align: left;
-            cursor: pointer;
-            transition: transform 0.15s, border-color 0.2s;
-        }
-
-        .product-btn:hover {
-            border-color: var(--primary);
-            transform: translateY(-2px);
-        }
-
-        .product-name {
-            font-weight: 600;
-            font-size: 0.95rem;
-            margin-bottom: 2px;
-            color: var(--text-main);
-        }
-
-        .product-info {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .custom-add {
-            margin-top: 16px;
-            border-top: 1px solid var(--border);
-            padding-top: 16px;
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr;
-            gap: 10px;
-        }
-
-        @media (max-width: 600px) {
-            .custom-add {
-                grid-template-columns: 1fr;
-            }
-            .top-banner h1 {
-                font-size: 1.4rem;
-            }
-        }
-
-        input[type="text"], input[type="number"] {
-            padding: 10px 12px;
-            background: var(--input-bg);
-            color: var(--text-main);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.95rem;
-            outline: none;
-        }
-
-        input:focus {
-            border-color: var(--primary);
-        }
-
-        .btn {
-            background: var(--primary);
-            color: #ffffff;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 16px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            background: var(--primary-hover);
-        }
-
-        .table-container {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-
-        th, td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-            font-size: 0.95rem;
-        }
-
-        th {
-            font-weight: 600;
-            color: var(--text-muted);
-            background: var(--input-bg);
-        }
-
-        .total-card {
-            background: var(--accent-grad);
-            color: #ffffff;
-            border-radius: 14px;
-            padding: 22px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.25);
-            margin-bottom: 24px;
-        }
-
-        .total-title {
-            font-size: 1.15rem;
-            font-weight: 600;
-        }
-
-        .total-value {
-            font-size: 2.1rem;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-        }
-
-        .delete-btn {
-            background: #ef4444;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            padding: 6px 10px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: 600;
-        }
-
-        .delete-btn:hover {
-            background: #dc2626;
-        }
-
-        /* Авторский подвал */
-        footer {
-            max-width: 820px;
-            width: 100%;
-            margin: 12px auto 0;
-            padding: 18px 20px;
-            text-align: center;
-            border-top: 1px solid var(--border);
-            color: var(--text-muted);
-            font-size: 0.88rem;
-        }
-
-        footer .author-signature {
-            color: var(--text-main);
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-
-        footer a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        footer a:hover {
-            text-decoration: underline;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Таблиця калорійності та ХО / Calorie & Bread Unit Table</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+  header { 
+    background: #f8f9fa; 
+    padding: 12px 18px; 
+    border-radius: 8px; 
+    margin-bottom: 20px; 
+    border: 1px solid #eee; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    flex-wrap: wrap; 
+    gap: 10px; 
+  }
+  header a { color: #2c3e50; text-decoration: none; font-weight: bold; }
+  header a:hover { text-decoration: underline; color: #3498db; }
+  .lang-switcher { display: flex; gap: 6px; }
+  .lang-btn { 
+    padding: 6px 12px; 
+    border: 1px solid #cbd5e1; 
+    background: #fff; 
+    border-radius: 6px; 
+    cursor: pointer; 
+    font-weight: bold; 
+    font-size: 13px; 
+    transition: all 0.2s; 
+  }
+  .lang-btn:hover { background: #f1f5f9; }
+  .lang-btn.active { 
+    background: #047857; 
+    color: #fff; 
+    border-color: #047857; 
+  }
+  h2 { color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 30px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+  th { background-color: #f4f4f4; }
+  tr:nth-child(even) { background-color: #fafafa; }
+</style>
 </head>
 <body>
 
-    <div class="container">
-        <!-- Верхняя панель переключателей -->
-        <div class="top-controls">
-            <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
-                <option value="ru" selected>🇷🇺 Русский</option>
-                <option value="en">🇬🇧 English</option>
-                <option value="uk">🇺🇦 Українська</option>
-            </select>
-            <button id="themeToggle" class="control-btn" onclick="toggleTheme()">
-                ☀️ <span id="themeText">Светлая тема</span>
-            </button>
-        </div>
+<header>
+  <div>
+    🌐 <span data-uk="Офіційний сайт проєкту:" data-en="Official Project Website:">Офіційний сайт проєкту:</span> 
+    <a href="https://dia-küchevonfedor.de" target="_blank">Dia-Küche von Fedor</a>
+  </div>
+  <div class="lang-switcher">
+    <button type="button" class="lang-btn active" id="btn-uk" onclick="switchLanguage('uk')">🇺🇦 UA</button>
+    <button type="button" class="lang-btn" id="btn-en" onclick="switchLanguage('en')">🇬🇧 EN</button>
+  </div>
+</header>
 
-        <!-- Верхний баннер -->
-        <header class="top-banner">
-            <div class="banner-badge">Diabet Diary Smart Tool</div>
-            <h1 id="mainTitle">Калькулятор Хлебных Единиц (ХЕ)</h1>
-            <div class="banner-links">
-                <a href="https://tech.chebur.shop" target="_blank" rel="noopener noreferrer" class="brand-link">
-                    ⚡ Tech chebur shop Solutions ↗
-                </a>
-                <a href="https://calories.chebur.shop/" target="_blank" rel="noopener noreferrer" class="catalog-link" id="catalogLink">
-                    🥗 Список продуктов и калорий ↗
-                </a>
-            </div>
-        </header>
+<h1 data-uk="Таблиця калорійності та хлібних одиниць (ХО) — Виправлена" data-en="Calorie and Bread Unit (BU) Table — Corrected">Таблиця калорійності та хлібних одиниць (ХО) — Виправлена</h1>
+<p><em data-uk="Розрахунок ХО виконано виходячи з того, що 1 ХО = 12 г вуглеводів. Значення для каш та гарнірів вказано для готових страв у вареному вигляді." data-en="Bread Unit (BU) calculation is based on 1 BU = 12g of carbohydrates. Values for porridges and side dishes are specified for cooked/boiled foods.">Розрахунок ХО виконано виходячи з того, що 1 ХО = 12 г вуглеводів. Значення для каш та гарнірів вказано для готових страв у вареному вигляді.</em></p>
 
-        <!-- Настройки -->
-        <div class="card">
-            <div class="settings-row">
-                <span id="xeLabel">Сколько граммов углеводов в 1 ХЕ:</span>
-                <select id="xeValue" onchange="calculate()">
-                    <option value="10" id="opt10">10 граммов</option>
-                    <option value="12" selected id="opt12">12 граммов (стандарт)</option>
-                    <option value="15" id="opt15">15 граммов</option>
-                </select>
-            </div>
-        </div>
+<h2 data-uk="🍲 Готові страви та гарніри" data-en="🍲 Cooked Dishes & Side Dishes">🍲 Готові страви та гарніри</h2>
+<table>
+<thead>
+  <tr>
+    <th data-uk="Найменування" data-en="Item Name">Найменування</th>
+    <th data-uk="Ккал / 100 г" data-en="Kcal / 100 g">Ккал / 100 г</th>
+    <th data-uk="ХО / 100 г" data-en="BU / 100 g">ХО / 100 г</th>
+  </tr>
+</thead>
+<tbody>
+  <tr><td data-uk="Битки яловичі" data-en="Beef cutlets">Битки яловичі</td><td>235</td><td>0.5</td></tr>
+  <tr><td data-uk="Битки рибні" data-en="Fish cutlets">Битки рибні</td><td>133</td><td>0.5</td></tr>
+  <tr><td data-uk="Млинці з маслом" data-en="Pancakes with butter">Млинці з маслом</td><td>235</td><td>1.3</td></tr>
+  <tr><td data-uk="Млинці з творогом" data-en="Pancakes with cottage cheese">Млинці з творогом</td><td>195</td><td>1.5</td></tr>
+  <tr><td data-uk="Борщ зі свіжої капусти (500 г)" data-en="Borsch with fresh cabbage (500 g)">Борщ зі свіжої капусти (500 г)</td><td>116</td><td>0.4</td></tr>
+  <tr><td data-uk="Борщ з квашеної капусти (500 г)" data-en="Borsch with sauerkraut (500 g)">Борщ з квашеної капусти (500 г)</td><td>156</td><td>0.5</td></tr>
+  <tr><td data-uk="Бульйон м'ясний" data-en="Meat broth">Бульйон м'ясний</td><td>20</td><td>0.0</td></tr>
+  <tr><td data-uk="Бутерброд з ковбасою вареною" data-en="Sandwich with boiled sausage">Бутерброд з ковбасою вареною</td><td>150</td><td>1.0</td></tr>
+  <tr><td data-uk="Бутерброд з ікрою червоною" data-en="Sandwich with red caviar">Бутерброд з ікрою червоною</td><td>110</td><td>0.9</td></tr>
+  <tr><td data-uk="Вареники з картоплею" data-en="Vareniki (dumplings) with potato">Вареники з картоплею</td><td>221</td><td>2.1</td></tr>
+  <tr><td data-uk="Вареники з творогом" data-en="Vareniki with cottage cheese">Вареники з творогом</td><td>235</td><td>1.7</td></tr>
+  <tr><td data-uk="Вареники з творогом та сметаною" data-en="Vareniki with cottage cheese and sour cream">Вареники з творогом та сметаною</td><td>347</td><td>1.7</td></tr>
+  <tr><td data-uk="Вінегрет" data-en="Vinaigrette salad">Вінегрет</td><td>128</td><td>0.6</td></tr>
+  <tr><td data-uk="Гуляш яловичий" data-en="Beef goulash">Гуляш яловичий</td><td>180</td><td>0.3</td></tr>
+  <tr><td data-uk="Гуляш свинячий" data-en="Pork goulash">Гуляш свинячий</td><td>355</td><td>0.3</td></tr>
+  <tr><td data-uk="Запіканка сирна" data-en="Cottage cheese casserole">Запіканка сирна</td><td>199</td><td>1.0</td></tr>
+  <tr><td data-uk="Ікра баклажанна" data-en="Eggplant caviar">Ікра баклажанна</td><td>91</td><td>0.5</td></tr>
+  <tr><td data-uk="Ікра кабачкова" data-en="Zucchini caviar">Ікра кабачкова</td><td>90</td><td>0.6</td></tr>
+  <tr><td data-uk="Картопляні оладки" data-en="Potato pancakes (draniki)">Картопляні оладки</td><td>190</td><td>1.5</td></tr>
+  <tr><td data-uk="Картопля відварна з маслом" data-en="Boiled potato with butter">Картопля відварна з маслом</td><td>126</td><td>1.2</td></tr>
+  <tr><td data-uk="Картопля відварна зі сметаною" data-en="Boiled potato with sour cream">Картопля відварна зі сметаною</td><td>117</td><td>1.2</td></tr>
+  <tr><td data-uk="Картопля відварна з соусом" data-en="Boiled potato with sauce">Картопля відварна з соусом</td><td>90</td><td>1.3</td></tr>
+  <tr><td data-uk="Какао без цукру" data-en="Cocoa without sugar">Какао без цукру</td><td>60</td><td>0.5</td></tr>
+  <tr><td data-uk="Какао на згущеному молоці" data-en="Cocoa with condensed milk">Какао на згущеному молоці</td><td>90</td><td>1.2</td></tr>
+  <tr><td data-uk="Каша гречана (готова)" data-en="Buckwheat porridge (cooked)">Каша гречана (готова)</td><td>105</td><td>1.5</td></tr>
+  <tr><td data-uk="Каша пшоняна (готова)" data-en="Millet porridge (cooked)">Каша пшоняна (готова)</td><td>135</td><td>1.4</td></tr>
+  <tr><td data-uk="Каша рисова (готова)" data-en="Rice porridge (cooked)">Каша рисова (готова)</td><td>115</td><td>1.5</td></tr>
+  <tr><td data-uk="Каша перлова (готова)" data-en="Pearl barley porridge (cooked)">Каша перлова (готова)</td><td>109</td><td>1.3</td></tr>
+  <tr><td data-uk="Каша ячна (готова)" data-en="Barley grits porridge (cooked)">Каша ячна (готова)</td><td>102</td><td>1.3</td></tr>
+  <tr><td data-uk="Каша пшенична (готова)" data-en="Wheat porridge (cooked)">Каша пшенична (готова)</td><td>110</td><td>1.4</td></tr>
+  <tr><td data-uk="Крупа манна на молоці (рідка)" data-en="Semolina porridge with milk (thin)">Крупа манна на молоці (рідка)</td><td>100</td><td>1.3</td></tr>
+  <tr><td data-uk="Кисіль зі свіжих ягід" data-en="Berry kissel (fresh)">Кисіль зі свіжих ягід</td><td>105</td><td>2.6</td></tr>
+  <tr><td data-uk="Компот із сухофруктів" data-en="Dried fruit compote">Компот із сухофруктів</td><td>170</td><td>4.2</td></tr>
+  <tr><td data-uk="Кава розчинна без цукру" data-en="Instant coffee without sugar">Кава розчинна без цукру</td><td>2</td><td>0.0</td></tr>
+  <tr><td data-uk="Кава чорна з цукром" data-en="Black coffee with sugar">Кава чорна з цукром</td><td>10</td><td>0.6</td></tr>
+  <tr><td data-uk="Кава з молоком без цукру" data-en="Coffee with milk without sugar">Кава з молоком без цукру</td><td>40</td><td>0.3</td></tr>
+  <tr><td data-uk="Кава з вершками без цукру" data-en="Coffee with cream without sugar">Кава з вершками без цукру</td><td>59</td><td>0.2</td></tr>
+  <tr><td data-uk="Кава з молоком і цукром" data-en="Coffee with milk and sugar">Кава з молоком і цукром</td><td>77</td><td>0.8</td></tr>
+  <tr><td data-uk="Кава на згущеному молоці" data-en="Coffee with condensed milk">Кава на згущеному молоці</td><td>67</td><td>1.0</td></tr>
+  <tr><td data-uk="Кавовий напій" data-en="Coffee drink">Кавовий напій</td><td>80</td><td>1.2</td></tr>
+  <tr><td data-uk="Локшина домашня (готова)" data-en="Homemade noodles (cooked)">Локшина домашня (готова)</td><td>140</td><td>1.9</td></tr>
+  <tr><td data-uk="Макарони (готові)" data-en="Pasta (cooked)">Макарони (готові)</td><td>110</td><td>1.8</td></tr>
+  <tr><td data-uk="М'ясо тушковане" data-en="Stewed meat">М'ясо тушковане</td><td>175</td><td>0.2</td></tr>
+  <tr><td data-uk="Напій з сиропу" data-en="Syrup drink">Напій з сиропу</td><td>141</td><td>3.5</td></tr>
+  <tr><td data-uk="Окрошка м'ясна" data-en="Meat okroshka (cold soup)">Окрошка м'ясна</td><td>269</td><td>0.6</td></tr>
+  <tr><td data-uk="Омлет" data-en="Omelette">Омлет</td><td>250</td><td>0.3</td></tr>
+  <tr><td data-uk="Печінка яловича смажена" data-en="Fried beef liver">Печінка яловича смажена</td><td>200</td><td>0.4</td></tr>
+  <tr><td data-uk="Печінка по-строгановськи" data-en="Liver Stroganoff">Печінка по-строгановськи</td><td>260</td><td>0.5</td></tr>
+  <tr><td data-uk="Плов яловичий" data-en="Beef pilaf">Плов яловичий</td><td>359</td><td>1.5</td></tr>
+  <tr><td data-uk="Пюре картопляне з маслом" data-en="Mashed potatoes with butter">Пюре картопляне з маслом</td><td>141</td><td>1.2</td></tr>
+  <tr><td data-uk="Пюре моркв'яне" data-en="Carrot puree">Пюре моркв'яне</td><td>147</td><td>1.0</td></tr>
+  <tr><td data-uk="Розсольник" data-en="Rassolnik soup">Розсольник</td><td>246</td><td>0.8</td></tr>
+  <tr><td data-uk="Салат з огірків" data-en="Cucumber salad">Салат з огірків</td><td>76</td><td>0.2</td></tr>
+  <tr><td data-uk="Салат з помідорів" data-en="Tomato salad">Салат з помідорів</td><td>108</td><td>0.3</td></tr>
+  <tr><td data-uk="Салат з редьки" data-en="Black radish salad">Салат з редьки</td><td>128</td><td>0.5</td></tr>
+  <tr><td data-uk="Салат з редису" data-en="Radish salad">Салат з редису</td><td>117</td><td>0.3</td></tr>
+  <tr><td data-uk="Салат з капусти" data-en="Cabbage salad">Салат з капусти</td><td>83</td><td>0.4</td></tr>
+  <tr><td data-uk="Салат з квашеної капусти" data-en="Sauerkraut salad">Салат з квашеної капусти</td><td>69</td><td>0.3</td></tr>
+  <tr><td data-uk="Салат з буряка" data-en="Beetroot salad">Салат з буряка</td><td>67</td><td>0.7</td></tr>
+  <tr><td data-uk="Салат м'ясний" data-en="Meat salad">Салат м'ясний</td><td>385</td><td>0.4</td></tr>
+  <tr><td data-uk="Серце в соусі" data-en="Beef heart in sauce">Серце в соусі</td><td>168</td><td>0.4</td></tr>
+  <tr><td data-uk="Сік яблучний" data-en="Apple juice">Сік яблучний</td><td>44</td><td>1.0</td></tr>
+  <tr><td data-uk="Сік сливовий" data-en="Plum juice">Сік сливовий</td><td>66</td><td>1.6</td></tr>
+  <tr><td data-uk="Сік абрикосовий" data-en="Apricot juice">Сік абрикосовий</td><td>55</td><td>1.3</td></tr>
+  <tr><td data-uk="Сік вишневий" data-en="Cherry juice">Сік вишневий</td><td>54</td><td>1.2</td></tr>
+  <tr><td data-uk="Сік виноградний" data-en="Grape juice">Сік виноградний</td><td>72</td><td>1.7</td></tr>
+  <tr><td data-uk="Сік апельсиновий" data-en="Orange juice">Сік апельсиновий</td><td>54</td><td>1.2</td></tr>
+  <tr><td data-uk="Студень яловичий" data-en="Beef aspic (kholodets)">Студень яловичий</td><td>40</td><td>0.1</td></tr>
+  <tr><td data-uk="Суп картопляний" data-en="Potato soup">Суп картопляний</td><td>233</td><td>0.8</td></tr>
+  <tr><td data-uk="Суп з макаронами" data-en="Pasta soup">Суп з макаронами</td><td>247</td><td>0.9</td></tr>
+  <tr><td data-uk="Суп молочний з макаронами" data-en="Milk noodle soup">Суп молочний з макаронами</td><td>390</td><td>1.2</td></tr>
+  <tr><td data-uk="Суп молочний рисовий" data-en="Milk rice soup">Суп молочний рисовий</td><td>379</td><td>1.3</td></tr>
+  <tr><td data-uk="Суп гороховий" data-en="Pea soup">Суп гороховий</td><td>242</td><td>1.1</td></tr>
+  <tr><td data-uk="Чай без цукру" data-en="Tea without sugar">Чай без цукру</td><td>2</td><td>0.0</td></tr>
+  <tr><td data-uk="Чай з цукром" data-en="Tea with sugar">Чай з цукром</td><td>29</td><td>0.7</td></tr>
+  <tr><td data-uk="Чай з лимоном і цукром" data-en="Tea with lemon and sugar">Чай з лимоном і цукром</td><td>30</td><td>0.7</td></tr>
+  <tr><td data-uk="Чай з молоком і цукром" data-en="Tea with milk and sugar">Чай з молоком і цукром</td><td>44</td><td>0.9</td></tr>
+  <tr><td data-uk="Чай з вершками та цукром" data-en="Tea with cream and sugar">Чай з вершками та цукром</td><td>71</td><td>0.8</td></tr>
+  <tr><td data-uk="Шніцель" data-en="Schnitzel">Шніцель</td><td>168</td><td>0.5</td></tr>
+  <tr><td data-uk="Щи зі свіжої капусти" data-en="Shchi with fresh cabbage">Щи зі свіжої капусти</td><td>88</td><td>0.3</td></tr>
+  <tr><td data-uk="Яйця варені (2 шт.)" data-en="Boiled eggs (2 pcs)">Яйця варені (2 шт.)</td><td>126</td><td>0.1</td></tr>
+  <tr><td data-uk="Яйця смажені (2 шт.)" data-en="Fried eggs (2 pcs)">Яйця смажені (2 шт.)</td><td>201</td><td>0.2</td></tr>
+</tbody>
+</table>
 
-        <!-- Выбор продуктов -->
-        <div class="card">
-            <h3 id="quickSelectTitle" style="margin-bottom: 12px; font-size: 1.1rem;">Быстрый выбор продуктов (на 100 г)</h3>
-            <input type="text" id="searchBox" class="search-box" placeholder="Поиск продукта..." onkeyup="filterProducts()">
-            <div class="products-grid" id="productsList"></div>
+<h2 data-uk="🌾 Сухі крупи (в сирому вигляді)" data-en="🌾 Raw Grains & Cereals">🌾 Сухі крупи (в сирому вигляді)</h2>
+<table>
+<thead>
+  <tr>
+    <th data-uk="Найменування" data-en="Item Name">Найменування</th>
+    <th data-uk="Ккал / 100 г" data-en="Kcal / 100 g">Ккал / 100 г</th>
+    <th data-uk="ХО / 100 г" data-en="BU / 100 g">ХО / 100 г</th>
+  </tr>
+</thead>
+<tbody>
+  <tr><td data-uk="Гречана ядриця" data-en="Buckwheat groats (whole)">Гречана ядриця</td><td>329</td><td>5.8</td></tr>
+  <tr><td data-uk="Гречаний проділ" data-en="Buckwheat grits (cracked)">Гречаний проділ</td><td>326</td><td>5.7</td></tr>
+  <tr><td data-uk="Манна" data-en="Semolina">Манна</td><td>326</td><td>6.0</td></tr>
+  <tr><td data-uk="Вівсяна" data-en="Oat groats">Вівсяна</td><td>345</td><td>5.3</td></tr>
+  <tr><td data-uk="Перлова" data-en="Pearl barley">Перлова</td><td>324</td><td>5.5</td></tr>
+  <tr><td data-uk="Пшоно" data-en="Millet">Пшоно</td><td>334</td><td>5.5</td></tr>
+  <tr><td data-uk="Рисова" data-en="Rice">Рисова</td><td>323</td><td>6.2</td></tr>
+  <tr><td data-uk="Пшенична" data-en="Wheat groats">Пшенична</td><td>325</td><td>5.9</td></tr>
+  <tr><td data-uk="Ячна" data-en="Barley grits">Ячна</td><td>322</td><td>5.5</td></tr>
+  <tr><td data-uk="Геркулес" data-en="Rolled oats">Геркулес</td><td>355</td><td>5.2</td></tr>
+  <tr><td data-uk="Кукурудзяна" data-en="Corn groats">Кукурудзяна</td><td>325</td><td>6.0</td></tr>
+</tbody>
+</table>
 
-            <!-- Добавление своего продукта -->
-            <div class="custom-add">
-                <input type="text" id="customName" placeholder="Название продукта">
-                <input type="number" id="customCarbs" placeholder="Углеводов на 100 г" step="0.1">
-                <button class="btn" id="addCustomBtn" onclick="addCustomProduct()">Добавить в список</button>
-            </div>
-        </div>
+<h2 data-uk="🍫 Солодощі та кондитерські вироби" data-en="🍫 Sweets & Confectionery">🍫 Солодощі та кондитерські вироби</h2>
+<table>
+<thead>
+  <tr>
+    <th data-uk="Найменування" data-en="Item Name">Найменування</th>
+    <th data-uk="Ккал / 100 г" data-en="Kcal / 100 g">Ккал / 100 г</th>
+    <th data-uk="ХО / 100 г" data-en="BU / 100 g">ХО / 100 г</th>
+  </tr>
+</thead>
+<tbody>
+  <tr><td data-uk="Вафлі з фруктовими начинками" data-en="Wafers with fruit filling">Вафлі з фруктовими начинками</td><td>342</td><td>5.9</td></tr>
+  <tr><td data-uk="Вафлі з жировмісними начинками" data-en="Wafers with cream filling">Вафлі з жировмісними начинками</td><td>530</td><td>4.5</td></tr>
+  <tr><td data-uk="Тістечко листкове з кремом" data-en="Puff pastry with cream">Тістечко листкове з кремом</td><td>544</td><td>3.6</td></tr>
+  <tr><td data-uk="Тістечко листкове з яблуком" data-en="Apple puff pastry">Тістечко листкове з яблуком</td><td>454</td><td>4.2</td></tr>
+  <tr><td data-uk="Тістечко бісквітне з фруктовою начинкою" data-en="Sponge cake with fruit filling">Тістечко бісквітне з фруктовою начинкою</td><td>344</td><td>5.0</td></tr>
+  <tr><td data-uk="Пряники" data-en="Gingerbread / Spice cookies">Пряники</td><td>336</td><td>6.0</td></tr>
+  <tr><td data-uk="Торт бісквітний" data-en="Sponge cake">Торт бісквітний</td><td>386</td><td>4.3</td></tr>
+  <tr><td data-uk="Мед" data-en="Honey">Мед</td><td>308</td><td>6.7</td></tr>
+  <tr><td data-uk="Драже фруктове" data-en="Fruit dragees">Драже фруктове</td><td>384</td><td>7.5</td></tr>
+  <tr><td data-uk="Зефір" data-en="Zephyr (marshmallow)">Зефір</td><td>299</td><td>6.4</td></tr>
+  <tr><td data-uk="Ірис" data-en="Toffee / Fudge">Ірис</td><td>387</td><td>6.7</td></tr>
+  <tr><td data-uk="Мармелад" data-en="Fruit jelly / Marmalade">Мармелад</td><td>296</td><td>6.9</td></tr>
+  <tr><td data-uk="Карамель" data-en="Hard caramel candy">Карамель</td><td>296</td><td>7.8</td></tr>
+  <tr><td data-uk="Цукерки шоколадні" data-en="Chocolate candies">Цукерки шоколадні</td><td>396</td><td>4.3</td></tr>
+  <tr><td data-uk="Пастила" data-en="Pastila (apple marshmallow)">Пастила</td><td>305</td><td>6.5</td></tr>
+  <tr><td data-uk="Цукор" data-en="Sugar">Цукор</td><td>374</td><td>8.3</td></tr>
+  <tr><td data-uk="Халва тахінна" data-en="Tahini halva">Халва тахінна</td><td>510</td><td>2.6</td></tr>
+  <tr><td data-uk="Халва соняшникова" data-en="Sunflower halva">Халва соняшникова</td><td>516</td><td>2.5</td></tr>
+  <tr><td data-uk="Шоколад темний" data-en="Dark chocolate">Шоколад темний</td><td>540</td><td>2.6</td></tr>
+  <tr><td data-uk="Шоколад молочний" data-en="Milk chocolate">Шоколад молочний</td><td>547</td><td>4.3</td></tr>
+</tbody>
+</table>
 
-        <!-- Текущая порция -->
-        <div class="card">
-            <h3 id="portionTitle" style="margin-bottom: 12px; font-size: 1.1rem;">Текущая порция</h3>
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th id="thProduct">Продукт</th>
-                            <th id="thWeight">Вес (г)</th>
-                            <th id="thCarbs">Углеводы (г)</th>
-                            <th id="thXE">ХЕ</th>
-                            <th id="thAction">Действие</th>
-                        </tr>
-                    </thead>
-                    <tbody id="cartTable"></tbody>
-                </table>
-            </div>
-        </div>
+<h2 data-uk="🍞 Борошняні продукти та хліб" data-en="🍞 Bakery & Flour Products">🍞 Борошняні продукти та хліб</h2>
+<table>
+<thead>
+  <tr>
+    <th data-uk="Найменування" data-en="Item Name">Найменування</th>
+    <th data-uk="Ккал / 100 г" data-en="Kcal / 100 g">Ккал / 100 г</th>
+    <th data-uk="ХО / 100 г" data-en="BU / 100 g">ХО / 100 г</th>
+  </tr>
+</thead>
+<tbody>
+  <tr><td data-uk="Хліб житній" data-en="Rye bread">Хліб житній</td><td>214</td><td>3.4</td></tr>
+  <tr><td data-uk="Хліб пшеничний I сорту" data-en="Wheat bread (1st grade)">Хліб пшеничний I сорту</td><td>254</td><td>4.0</td></tr>
+  <tr><td data-uk="Здобна випічка" data-en="Rich sweet buns / pastry">Здобна випічка</td><td>297</td><td>4.3</td></tr>
+  <tr><td data-uk="Бублики" data-en="Bagels / Bubliks">Бублики</td><td>312</td><td>5.6</td></tr>
+  <tr><td data-uk="Сушки" data-en="Sushki (mini ring pretzels)">Сушки</td><td>330</td><td>6.0</td></tr>
+  <tr><td data-uk="Сухарі пшеничні" data-en="Wheat croutons / rusks">Сухарі пшеничні</td><td>331</td><td>5.8</td></tr>
+  <tr><td data-uk="Сухарі вершкові" data-en="Cream rusks">Сухарі вершкові</td><td>397</td><td>5.0</td></tr>
+  <tr><td data-uk="Борошно пшеничне вищого сорту" data-en="Wheat flour (extra grade)">Борошно пшеничне вищого сорту</td><td>327</td><td>5.9</td></tr>
+  <tr><td data-uk="Борошно житнє" data-en="Rye flour">Борошно житнє</td><td>326</td><td>5.4</td></tr>
+</tbody>
+</table>
 
-        <!-- Итог -->
-        <div class="total-card">
-            <div>
-                <div class="total-title" id="totalTitle">Всего в порции:</div>
-                <div id="totalCarbsText" style="font-size: 0.95rem; opacity: 0.95;">Углеводов: 0 г</div>
-            </div>
-            <div>
-                <div class="total-value" id="totalXE">0.0 ХЕ</div>
-            </div>
-        </div>
-    </div>
+<h2 data-uk="🍏 Фрукти та ягоди" data-en="🍏 Fruits & Berries">🍏 Фрукти та ягоди</h2>
+<table>
+<thead>
+  <tr>
+    <th data-uk="Найменування" data-en="Item Name">Найменування</th>
+    <th data-uk="Ккал / 100 г" data-en="Kcal / 100 g">Ккал / 100 г</th>
+    <th data-uk="ХО / 100 г" data-en="BU / 100 g">ХО / 100 г</th>
+  </tr>
+</thead>
+<tbody>
+  <tr><td data-uk="Абрикоси" data-en="Apricots">Абрикоси</td><td>46</td><td>0.9</td></tr>
+  <tr><td data-uk="Ананас" data-en="Pineapple">Ананас</td><td>48</td><td>1.0</td></tr>
+  <tr><td data-uk="Банани" data-en="Bananas">Банани</td><td>91</td><td>1.7</td></tr>
+  <tr><td data-uk="Вишня" data-en="Sour cherries">Вишня</td><td>49</td><td>0.9</td></tr>
+  <tr><td data-uk="Гранат" data-en="Pomegranate">Гранат</td><td>52</td><td>1.1</td></tr>
+  <tr><td data-uk="Груша" data-en="Pears">Груша</td><td>42</td><td>0.9</td></tr>
+  <tr><td data-uk="Персики" data-en="Peaches">Персики</td><td>44</td><td>0.8</td></tr>
+  <tr><td data-uk="Слива" data-en="Plums">Слива</td><td>43</td><td>0.8</td></tr>
+  <tr><td data-uk="Фініки" data-en="Dates">Фініки</td><td>281</td><td>5.8</td></tr>
+  <tr><td data-uk="Хурма" data-en="Persimmon">Хурма</td><td>62</td><td>1.3</td></tr>
+  <tr><td data-uk="Черешня" data-en="Sweet cherries">Черешня</td><td>52</td><td>1.0</td></tr>
+  <tr><td data-uk="Яблука" data-en="Apples">Яблука</td><td>46</td><td>0.8</td></tr>
+  <tr><td data-uk="Апельсин" data-en="Oranges">Апельсин</td><td>38</td><td>0.7</td></tr>
+  <tr><td data-uk="Грейпфрут" data-en="Grapefruit">Грейпфрут</td><td>35</td><td>0.6</td></tr>
+  <tr><td data-uk="Лимон" data-en="Lemons">Лимон</td><td>31</td><td>0.3</td></tr>
+  <tr><td data-uk="Мандарин" data-en="Tangerines">Мандарин</td><td>38</td><td>0.7</td></tr>
+  <tr><td data-uk="Виноград" data-en="Grapes">Виноград</td><td>69</td><td>1.3</td></tr>
+  <tr><td data-uk="Полуниця / Суниці" data-en="Strawberries / Wild strawberries">Полуниця / Суниці</td><td>41</td><td>0.6</td></tr>
+  <tr><td data-uk="Малина" data-en="Raspberries">Малина</td><td>41</td><td>0.5</td></tr>
+  <tr><td data-uk="Смородина чорна" data-en="Blackcurrant">Смородина чорна</td><td>40</td><td>0.6</td></tr>
+  <tr><td data-uk="Чорниця" data-en="Blueberries">Чорниця</td><td>40</td><td>0.6</td></tr>
+</tbody>
+</table>
 
-    <!-- Авторский подвал -->
-    <footer>
-        <div class="author-signature" id="footerAuthor">
-            ✦ Разработано с заботой о здоровье • Автор проекта: Фёдор Чебурашкин ✦
-        </div>
-        <div id="footerRights">
-            © 2026 <a href="https://tech.chebur.shop" target="_blank" rel="noopener noreferrer">Tech chebur shop Solutions</a> — Все права защищены
-        </div>
-    </footer>
+<h2 data-uk="🥕 Овочі" data-en="🥕 Vegetables">🥕 Овочі</h2>
+<table>
+<thead>
+  <tr>
+    <th data-uk="Найменування" data-en="Item Name">Найменування</th>
+    <th data-uk="Ккал / 100 г" data-en="Kcal / 100 g">Ккал / 100 г</th>
+    <th data-uk="ХО / 100 г" data-en="BU / 100 g">ХО / 100 г</th>
+  </tr>
+</thead>
+<tbody>
+  <tr><td data-uk="Баклажани" data-en="Eggplants">Баклажани</td><td>24</td><td>0.4</td></tr>
+  <tr><td data-uk="Горошок зелений" data-en="Green peas">Горошок зелений</td><td>72</td><td>1.1</td></tr>
+  <tr><td data-uk="Кабачки" data-en="Zucchini">Кабачки</td><td>27</td><td>0.4</td></tr>
+  <tr><td data-uk="Капуста білокачанна" data-en="White cabbage">Капуста білокачанна</td><td>28</td><td>0.4</td></tr>
+  <tr><td data-uk="Капуста цвітна" data-en="Cauliflower">Капуста цвітна</td><td>29</td><td>0.3</td></tr>
+  <tr><td data-uk="Картопля" data-en="Potatoes">Картопля</td><td>83</td><td>1.4</td></tr>
+  <tr><td data-uk="Цибуля ріпчаста" data-en="Onions">Цибуля ріпчаста</td><td>43</td><td>0.7</td></tr>
+  <tr><td data-uk="Морква червона" data-en="Carrots">Морква червона</td><td>33</td><td>0.5</td></tr>
+  <tr><td data-uk="Огірки ґрунтові" data-en="Cucumbers">Огірки ґрунтові</td><td>15</td><td>0.2</td></tr>
+  <tr><td data-uk="Перець солодкий" data-en="Bell pepper">Перець солодкий</td><td>27</td><td>0.4</td></tr>
+  <tr><td data-uk="Редис" data-en="Radish">Редис</td><td>20</td><td>0.3</td></tr>
+  <tr><td data-uk="Редька" data-en="Black radish">Редька</td><td>34</td><td>0.5</td></tr>
+  <tr><td data-uk="Буряк" data-en="Beetroot">Буряк</td><td>48</td><td>0.8</td></tr>
+  <tr><td data-uk="Томати (ґрунтові)" data-en="Tomatoes">Томати (ґрунтові)</td><td>19</td><td>0.3</td></tr>
+  <tr><td data-uk="Часник" data-en="Garlic">Часник</td><td>106</td><td>1.8</td></tr>
+</tbody>
+</table>
 
-    <script>
-        let currentLang = 'ru';
-        let isDark = true;
+<h2 data-uk="🌱 Бобові" data-en="🌱 Legumes / Pulses">🌱 Бобові</h2>
+<table>
+<thead>
+  <tr>
+    <th data-uk="Найменування" data-en="Item Name">Найменування</th>
+    <th data-uk="Ккал / 100 г" data-en="Kcal / 100 g">Ккал / 100 г</th>
+    <th data-uk="ХО / 100 г" data-en="BU / 100 g">ХО / 100 г</th>
+  </tr>
+</thead>
+<tbody>
+  <tr><td data-uk="Горох лущений" data-en="Split peas">Горох лущений</td><td>323</td><td>4.3</td></tr>
+  <tr><td data-uk="Соя" data-en="Soybeans">Соя</td><td>395</td><td>3.0</td></tr>
+  <tr><td data-uk="Квасоля" data-en="Kidney beans">Квасоля</td><td>309</td><td>3.9</td></tr>
+  <tr><td data-uk="Сочевиця" data-en="Lentils">Сочевиця</td><td>310</td><td>3.9</td></tr>
+</tbody>
+</table>
 
-        const i18n = {
-            ru: {
-                pageTitle: "Калькулятор ХЕ | Tech chebur shop Solutions",
-                mainTitle: "Калькулятор Хлебных Единиц (ХЕ)",
-                catalogLink: "🥗 Список продуктов и калорий ↗",
-                themeLight: "Светлая тема",
-                themeDark: "Тёмная тема",
-                xeLabel: "Сколько граммов углеводов в 1 ХЕ:",
-                opt10: "10 граммов",
-                opt12: "12 граммов (стандарт)",
-                opt15: "15 граммов",
-                quickSelectTitle: "Быстрый выбор продуктов (на 100 г)",
-                searchPlaceholder: "Поиск продукта...",
-                customNamePlaceholder: "Название продукта",
-                customCarbsPlaceholder: "Углеводов на 100 г",
-                addCustomBtn: "Добавить в список",
-                portionTitle: "Текущая порция (пример)",
-                thProduct: "Продукт",
-                thWeight: "Вес (г)",
-                thCarbs: "Углеводы (г)",
-                thXE: "ХЕ",
-                thAction: "Действие",
-                emptyCart: "Порция пуста. Выберите продукты выше.",
-                totalTitle: "Всего в порции:",
-                carbsUnitInfo: "г угл. / 100г",
-                xeUnit: "ХЕ",
-                gramUnit: "г",
-                totalCarbsZero: "Углеводов: 0 г",
-                totalCarbsPrefix: "Всего углеводов:",
-                deleteBtn: "Удалить",
-                promptWeight: (name) => `Введите вес продукта "${name}" в граммах:`,
-                alertWeight: "Введите корректный вес!",
-                alertCustom: "Введите корректное название и количество углеводов!",
-                footerAuthor: "✦ Разработано с заботой о здоровье • Автор проекта: Фёдор Чебурашкин ✦",
-                footerRights: '© 2026 <a href="https://tech.chebur.shop" target="_blank" rel="noopener noreferrer">Tech chebur shop Solutions</a> — Все права защищены'
-            },
-            en: {
-                pageTitle: "Carb Units (BU) Calculator | Tech chebur shop Solutions",
-                mainTitle: "Bread Units (BU) Calculator",
-                catalogLink: "🥗 Food & Calories List ↗",
-                themeLight: "Light Mode",
-                themeDark: "Dark Mode",
-                xeLabel: "Grams of carbs per 1 BU:",
-                opt10: "10 grams",
-                opt12: "12 grams (standard)",
-                opt15: "15 grams",
-                quickSelectTitle: "Quick Product Selection (per 100g)",
-                searchPlaceholder: "Search product...",
-                customNamePlaceholder: "Product name",
-                customCarbsPlaceholder: "Carbs per 100g",
-                addCustomBtn: "Add to list",
-                portionTitle: "Current Meal Portion (sample)",
-                thProduct: "Product",
-                thWeight: "Weight (g)",
-                thCarbs: "Carbs (g)",
-                thXE: "BU",
-                thAction: "Action",
-                emptyCart: "Portion is empty. Select products above.",
-                totalTitle: "Total in portion:",
-                carbsUnitInfo: "g carbs / 100g",
-                xeUnit: "BU",
-                gramUnit: "g",
-                totalCarbsZero: "Carbs: 0 g",
-                totalCarbsPrefix: "Total carbs:",
-                deleteBtn: "Delete",
-                promptWeight: (name) => `Enter weight for "${name}" in grams:`,
-                alertWeight: "Please enter a valid weight!",
-                alertCustom: "Please enter a valid name and carbs value!",
-                footerAuthor: "✦ Crafted with care for your health • Created by Fedor Cheburashkin ✦",
-                footerRights: '© 2026 <a href="https://tech.chebur.shop" target="_blank" rel="noopener noreferrer">Tech chebur shop Solutions</a> — All rights reserved'
-            },
-            uk: {
-                pageTitle: "Калькулятор ХО | Tech chebur shop Solutions",
-                mainTitle: "Калькулятор Хлібних Одиниць (ХО)",
-                catalogLink: "🥗 Список продуктів і калорій ↗",
-                themeLight: "Світла тема",
-                themeDark: "Темна тема",
-                xeLabel: "Скільки грамів вуглеводів в 1 ХО:",
-                opt10: "10 грамів",
-                opt12: "12 грамів (стандарт)",
-                opt15: "15 грамів",
-                quickSelectTitle: "Швидкий вибір продуктів (на 100 г)",
-                searchPlaceholder: "Пошук продукту...",
-                customNamePlaceholder: "Назва продукту",
-                customCarbsPlaceholder: "Вуглеводів на 100 г",
-                addCustomBtn: "Додати у список",
-                portionTitle: "Поточна порція (приклад)",
-                thProduct: "Продукт",
-                thWeight: "Вага (г)",
-                thCarbs: "Вуглеводи (г)",
-                thXE: "ХО",
-                thAction: "Дія",
-                emptyCart: "Порція порожня. Виберіть продукти вище.",
-                totalTitle: "Всього в порції:",
-                carbsUnitInfo: "г вугл. / 100г",
-                xeUnit: "ХО",
-                gramUnit: "г",
-                totalCarbsZero: "Вуглеводів: 0 г",
-                totalCarbsPrefix: "Всього вуглеводів:",
-                deleteBtn: "Видалити",
-                promptWeight: (name) => `Введіть вагу продукту "${name}" у грамах:`,
-                alertWeight: "Введіть коректну вагу!",
-                alertCustom: "Введіть коректну назву та вуглеводи!",
-                footerAuthor: "✦ Розроблено з турботою про здоров'я • Автор проєкту: Федір Чебурашкін ✦",
-                footerRights: '© 2026 <a href="https://tech.chebur.shop" target="_blank" rel="noopener noreferrer">Tech chebur shop Solutions</a> — Всі права захищені'
-            }
-        };
+<script>
+  function switchLanguage(lang) {
+    document.documentElement.lang = lang;
+    localStorage.setItem('selected_lang', lang);
 
-        // База продуктов с переводами
-        let defaultProducts = [
-            { names: { ru: "Хлеб ржаной", en: "Rye bread", uk: "Хліб житній" }, carbs: 45 },
-            { names: { ru: "Хлеб белый", en: "White bread", uk: "Хліб білий" }, carbs: 50 },
-            { names: { ru: "Гречка (сухая)", en: "Buckwheat (dry)", uk: "Гречка (суха)" }, carbs: 68 },
-            { names: { ru: "Овсянка (сухая)", en: "Oatmeal (dry)", uk: "Вівсянка (суха)" }, carbs: 65 },
-            { names: { ru: "Рис (сухой)", en: "Rice (dry)", uk: "Рис (сухий)" }, carbs: 75 },
-            { names: { ru: "Макароны (сухие)", en: "Pasta (dry)", uk: "Макарони (сухі)" }, carbs: 70 },
-            { names: { ru: "Картофель", en: "Potato", uk: "Картопля" }, carbs: 16 },
-            { names: { ru: "Яблоко", en: "Apple", uk: "Яблуко" }, carbs: 10 },
-            { names: { ru: "Банан", en: "Banana", uk: "Банан" }, carbs: 21 },
-            { names: { ru: "Молоко 2.5%", en: "Milk 2.5%", uk: "Молоко 2.5%" }, carbs: 4.7 },
-            { names: { ru: "Сахар", en: "Sugar", uk: "Цукор" }, carbs: 99.8 },
-            { names: { ru: "Гречка варёная", en: "Boiled buckwheat", uk: "Гречка варена" }, carbs: 20 },
-            { names: { ru: "Макароны варёные", en: "Boiled pasta", uk: "Макарони варені" }, carbs: 25 }
-        ];
+    document.querySelectorAll('[data-uk]').forEach(el => {
+      if (lang === 'en') {
+        el.textContent = el.getAttribute('data-en');
+      } else {
+        el.textContent = el.getAttribute('data-uk');
+      }
+    });
 
-        // Пример набора продуктов в порции при первом открытии
-        let cart = [
-            {
-                productObj: defaultProducts[0], // Хлеб ржаной
-                weight: 40,
-                carbs: (defaultProducts[0].carbs * 40) / 100
-            },
-            {
-                productObj: defaultProducts[11], // Гречка варёная
-                weight: 150,
-                carbs: (defaultProducts[11].carbs * 150) / 100
-            },
-            {
-                productObj: defaultProducts[7], // Яблоко
-                weight: 120,
-                carbs: (defaultProducts[7].carbs * 120) / 100
-            }
-        ];
+    document.getElementById('btn-uk').classList.toggle('active', lang === 'uk');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  }
 
-        function toggleTheme() {
-            isDark = !isDark;
-            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-            updateThemeButton();
-        }
+  // Відновлення вибраної мови при повторному відкритті
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedLang = localStorage.getItem('selected_lang') || 'uk';
+    switchLanguage(savedLang);
+  });
+</script>
 
-        function updateThemeButton() {
-            const btn = document.getElementById('themeToggle');
-            const t = i18n[currentLang];
-            btn.innerHTML = isDark ? `☀️ <span>${t.themeLight}</span>` : `🌙 <span>${t.themeDark}</span>`;
-        }
-
-        function changeLanguage(lang) {
-            currentLang = lang;
-            document.documentElement.lang = lang;
-            const t = i18n[lang];
-
-            document.title = t.pageTitle;
-            document.getElementById('mainTitle').innerText = t.mainTitle;
-            document.getElementById('catalogLink').innerText = t.catalogLink;
-            document.getElementById('xeLabel').innerText = t.xeLabel;
-            document.getElementById('opt10').innerText = t.opt10;
-            document.getElementById('opt12').innerText = t.opt12;
-            document.getElementById('opt15').innerText = t.opt15;
-            document.getElementById('quickSelectTitle').innerText = t.quickSelectTitle;
-            document.getElementById('searchBox').placeholder = t.searchPlaceholder;
-            document.getElementById('customName').placeholder = t.customNamePlaceholder;
-            document.getElementById('customCarbs').placeholder = t.customCarbsPlaceholder;
-            document.getElementById('addCustomBtn').innerText = t.addCustomBtn;
-            document.getElementById('portionTitle').innerText = t.portionTitle;
-            document.getElementById('thProduct').innerText = t.thProduct;
-            document.getElementById('thWeight').innerText = t.thWeight;
-            document.getElementById('thCarbs').innerText = t.thCarbs;
-            document.getElementById('thXE').innerText = t.thXE;
-            document.getElementById('thAction').innerText = t.thAction;
-            document.getElementById('totalTitle').innerText = t.totalTitle;
-            document.getElementById('footerAuthor').innerText = t.footerAuthor;
-            document.getElementById('footerRights').innerHTML = t.footerRights;
-
-            updateThemeButton();
-            filterProducts();
-            calculate();
-        }
-
-        function getProductName(productObj) {
-            return productObj.names[currentLang] || productObj.names.ru;
-        }
-
-        function renderProducts(products) {
-            const grid = document.getElementById('productsList');
-            const t = i18n[currentLang];
-            grid.innerHTML = '';
-
-            products.forEach((p) => {
-                const pName = getProductName(p);
-                const btn = document.createElement('div');
-                btn.className = 'product-btn';
-                btn.onclick = () => promptWeight(p, p.carbs);
-                btn.innerHTML = `
-                    <div class="product-name">${pName}</div>
-                    <div class="product-info">${p.carbs} ${t.carbsUnitInfo}</div>
-                `;
-                grid.appendChild(btn);
-            });
-        }
-
-        function filterProducts() {
-            const query = document.getElementById('searchBox').value.toLowerCase();
-            const filtered = defaultProducts.filter(p =>
-                getProductName(p).toLowerCase().includes(query)
-            );
-            renderProducts(filtered);
-        }
-
-        function promptWeight(productObj, carbs100) {
-            const t = i18n[currentLang];
-            const displayName = getProductName(productObj);
-            let weightStr = prompt(t.promptWeight(displayName), "100");
-            if (weightStr === null) return;
-            let weight = parseFloat(weightStr.replace(',', '.'));
-            if (isNaN(weight) || weight <= 0) {
-                alert(t.alertWeight);
-                return;
-            }
-
-            cart.push({
-                productObj: productObj,
-                weight: weight,
-                carbs: (carbs100 * weight) / 100
-            });
-
-            calculate();
-        }
-
-        function addCustomProduct() {
-            const t = i18n[currentLang];
-            const nameInput = document.getElementById('customName');
-            const carbsInput = document.getElementById('customCarbs');
-
-            const name = nameInput.value.trim();
-            const carbs = parseFloat(carbsInput.value);
-
-            if (!name || isNaN(carbs) || carbs < 0) {
-                alert(t.alertCustom);
-                return;
-            }
-
-            const newProd = {
-                names: { ru: name, en: name, uk: name },
-                carbs: carbs
-            };
-
-            defaultProducts.push(newProd);
-            filterProducts();
-
-            nameInput.value = '';
-            carbsInput.value = '';
-            promptWeight(newProd, carbs);
-        }
-
-        function removeItem(index) {
-            cart.splice(index, 1);
-            calculate();
-        }
-
-        function calculate() {
-            const t = i18n[currentLang];
-            const xeBase = parseFloat(document.getElementById('xeValue').value);
-            const tbody = document.getElementById('cartTable');
-            tbody.innerHTML = '';
-
-            if (cart.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">${t.emptyCart}</td></tr>`;
-                document.getElementById('totalCarbsText').innerText = t.totalCarbsZero;
-                document.getElementById('totalXE').innerText = `0.0 ${t.xeUnit}`;
-                return;
-            }
-
-            let totalCarbs = 0;
-
-            cart.forEach((item, index) => {
-                let itemXE = item.carbs / xeBase;
-                totalCarbs += item.carbs;
-                const itemName = getProductName(item.productObj);
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><strong>${itemName}</strong></td>
-                    <td>${item.weight} ${t.gramUnit}</td>
-                    <td>${item.carbs.toFixed(1)} ${t.gramUnit}</td>
-                    <td><strong>${itemXE.toFixed(2)} ${t.xeUnit}</strong></td>
-                    <td><button class="delete-btn" onclick="removeItem(${index})">${t.deleteBtn}</button></td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            let totalXE = totalCarbs / xeBase;
-            document.getElementById('totalCarbsText').innerText = `${t.totalCarbsPrefix} ${totalCarbs.toFixed(1)} ${t.gramUnit}`;
-            document.getElementById('totalXE').innerText = `${totalXE.toFixed(2)} ${t.xeUnit}`;
-        }
-
-        // Инициализация
-        changeLanguage('ru');
-    </script>
 </body>
 </html>
